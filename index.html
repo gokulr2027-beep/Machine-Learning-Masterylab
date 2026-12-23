@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Mastery | Complete Single-Page Textbook & Interactive Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 9999px; }
+        .bg-mesh-dark {
+            background: radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.16), transparent 40%),
+                        radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.14), transparent 40%),
+                        radial-gradient(circle at 75% 85%, rgba(236, 72, 153, 0.12), transparent 42%), #060914;
+        }
+        .bg-mesh-light {
+            background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12), transparent 42%),
+                        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.12), transparent 40%), #f1f5f9;
+        }
+        .glass-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); transition: all 0.25s ease; }
+        .dark .glass-card { background: rgba(15, 23, 42, 0.80); border: 1px solid rgba(148, 163, 184, 0.16); }
+        .light .glass-card { background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(148, 163, 184, 0.3); }
+        .glass-card-hover:hover { transform: translateY(-4px); border-color: rgba(34, 211, 238, 0.55) !important; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in-up { animation: fadeInUp 0.35s ease forwards; }
+        .text-gradient { background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .lesson-prose h4 { font-weight: 800; margin-top: 1.25rem; margin-bottom: 0.45rem; color: #38bdf8; font-size: 0.98rem; }
+        .light .lesson-prose h4 { color: #0284c7; }
+        .lesson-prose p { margin-bottom: 0.8rem; line-height: 1.8; font-size: 0.92rem; }
+        .lesson-prose ul, .lesson-prose ol { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.85rem; font-size: 0.9rem; line-height: 1.75; }
+        .lesson-prose ol { list-style-type: decimal; }
+        .lesson-prose li { margin-bottom: 0.4rem; }
+        .lesson-prose pre { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 0.75rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; margin: 0.9rem 0; border: 1px solid rgba(56, 189, 248, 0.25); line-height: 1.6; }
+        .lesson-prose .formula { background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.35); padding: 0.65rem 1rem; border-radius: 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; margin: 0.8rem 0; display: inline-block; }
+        .lesson-prose .callout { background: rgba(16, 185, 129, 0.1); border-left: 4px solid #10b981; padding: 0.85rem 1rem; border-radius: 0.5rem; margin: 0.9rem 0; font-size: 0.88rem; }
+        .lesson-prose .warning { background: rgba(245, 158, 11, 0.1); border-left: 4px solid #f59e0b; padding: 0.85rem 1rem; border-radius: 0.5rem; margin: 0.9rem 0; font-size: 0.88rem; }
+        .lesson-prose table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.84rem; }
+        .lesson-prose th, .lesson-prose td { border: 1px solid rgba(148, 163, 184, 0.28); padding: 0.6rem 0.8rem; text-align: left; }
+        .lesson-prose th { background: rgba(56, 189, 248, 0.15); font-weight: 700; }
+        .page-badge { display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; padding: 0.2rem 0.6rem; border-radius: 9999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body class="bg-mesh-dark text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+    <div class="flex flex-1 min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-80 glass-card border-r border-slate-700/40 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <div class="p-5 border-b border-slate-700/40 flex items-center justify-between">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="showDashboard()">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-400 to-emerald-400 flex items-center justify-center text-white shadow-lg">
+                        <i class="fa-solid fa-brain text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm leading-tight">ML Mastery Lab</h1>
+                        <p class="text-[11px] font-semibold text-cyan-400">Full Textbook • 120 MCQs • 18 Tasks</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="p-4 mx-3 mt-4 rounded-2xl bg-slate-900/60 light:bg-slate-200/60 border border-slate-700/40 space-y-2">
+                <div class="flex justify-between text-xs font-bold">
+                    <span>Overall Progress</span>
+                    <span id="sidebarPct" class="text-cyan-400 font-mono">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="sidebarBar" class="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-500" style="width:0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400">
+                    <span id="sidebarDoneCount">0 / 6 Completed</span>
+                    <span id="sidebarXP" class="font-mono font-bold text-amber-400">0 XP</span>
+                </div>
+            </div>
+
+            <!-- Module Navigation -->
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+                <button onclick="showDashboard()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-500/15 transition-all">
+                    <i class="fa-solid fa-house w-5 text-cyan-400"></i>
+                    <span>Dashboard</span>
+                </button>
+                <div class="pt-3 pb-1 px-3 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Locked Learning Path</div>
+                <div id="sidebarModules" class="space-y-1.5"></div>
+            </nav>
+
+            <!-- Footer -->
+            <div class="p-3 border-t border-slate-700/40 flex gap-2">
+                <button onclick="toggleTheme()" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-800/80 text-white hover:bg-slate-700 transition-all flex items-center justify-center gap-2">
+                    <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+                    <span id="themeText">Light Mode</span>
+                </button>
+                <button onclick="resetProgress()" title="Reset Progress" class="p-2.5 rounded-xl text-rose-400 hover:bg-rose-500/20">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-20 glass-card border-b border-slate-700/40 px-4 lg:px-8 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-800 text-white"><i class="fa-solid fa-bars"></i></button>
+                    <h2 id="headerTitle" class="font-extrabold text-sm sm:text-base truncate">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 text-xs font-bold border border-amber-500/30">
+                        <i class="fa-solid fa-bolt mr-1"></i><span id="headerXP">0 XP</span>
+                    </span>
+                </div>
+            </header>
+
+            <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto"></main>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden glass-card px-4 py-3 rounded-xl text-xs font-bold border border-emerald-500/50 text-emerald-400 shadow-2xl"></div>
+
+<script>
+// =========================================================================
+// COMPLETE TEXTBOOK CURRICULUM
+// Module 1 includes an expanded 20-section full textbook chapter!
+// All 6 modules have detailed lessons, 20 MCQs, and 3 Hands-on Tasks.
+// =========================================================================
+const CURRICULUM = [
+    {
+        id: 1,
+        title: "Introduction to Machine Learning",
+        subtitle: "20-Page Complete Textbook Chapter + 20 MCQs + 3 Tasks",
+        lessons: [
+            {
+                title: "Page 1: What is Machine Learning? Origins & Core Idea",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 1 OF 20</span>
+                    <p><b>Machine Learning (ML)</b> is about extracting knowledge from data. It is a research field at the intersection of <b>statistics, artificial intelligence, and computer science</b>, and is also known as predictive analytics or statistical learning.</p>
+                    <p>Whenever you use a modern website or app—whether searching on Google, watching recommended videos on YouTube, filtering spam in Gmail, or unlocking your phone with Face ID—Machine Learning algorithms are working silently behind the scenes.</p>
+                    <h4>Traditional Programming vs. Machine Learning</h4>
+                    <table>
+                        <tr><th>Aspect</th><th>Traditional Programming</th><th>Machine Learning</th></tr>
+                        <tr><td><b>Inputs</b></td><td>Data + Hand-written Rules</td><td>Data + Desired Answers (Labels)</td></tr>
+                        <tr><td><b>Process</b></td><td>Computer executes rigid if/else logic</td><td>Algorithm discovers statistical patterns</td></tr>
+                        <tr><td><b>Output</b></td><td>Answers</td><td>A trained Model (Rules)</td></tr>
+                        <tr><td><b>Adaptability</b></td><td>Must manually rewrite rules when world changes</td><td>Retrain with new data to adapt automatically</td></tr>
+                    </table>
+                `
+            },
+            {
+                title: "Page 2: Why Hard-Coded Rules Fail in the Real World",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 2 OF 20</span>
+                    <p>Early AI systems relied on hand-coded <i>if-else</i> expert rules. For example, to detect a human face in a photograph, engineers tried to write rules about the distance between eyes, skin color ranges, and nose shadows. Unfortunately, this approach breaks immediately when lighting changes, the person wears glasses, or the camera angle shifts.</p>
+                    <div class="callout"><b>Real-World Spam Example:</b> If you block emails containing "free money", spammers instantly switch to "fr33 m0n3y". Hard-coded rule lists grow to tens of thousands of fragile lines. An ML spam filter learns word probabilities across millions of emails and catches unseen tricks automatically.</div>
+                    <h4>Two Big Advantages of ML Over Rules</h4>
+                    <ul>
+                        <li><b>Automatic Adaptation:</b> As new data arrives, retraining updates the decision boundary.</li>
+                        <li><b>Handling High Dimensions:</b> Humans cannot write rules for 10,000 pixels or 50,000 text words; ML handles them effortlessly.</li>
+                    </ul>
+                `
+            },
+            {
+                title: "Page 3: Knowing Your Task and Knowing Your Data",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 3 OF 20</span>
+                    <p>Before picking any algorithm, the most important step in any ML project is understanding your <b>problem</b> and your <b>data</b>. A fancy neural network cannot fix bad or irrelevant data.</p>
+                    <h4>5 Critical Questions Before You Start Coding</h4>
+                    <ol>
+                        <li>What exact question am I trying to answer? Does the data actually contain the answer?</li>
+                        <li>What is the best way to phrase this question as a Machine Learning problem?</li>
+                        <li>Have I collected enough representative data?</li>
+                        <li>What features did I extract, and will they give the right prediction?</li>
+                        <li>How will I measure success in the real world (not just accuracy)?</li>
+                    </ol>
+                `
+            },
+            {
+                title: "Page 4: The Three Major Paradigms of Machine Learning",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 4 OF 20</span>
+                    <p>Machine Learning algorithms are broadly grouped into three primary families:</p>
+                    <ul>
+                        <li><b>Supervised Learning:</b> The algorithm learns from labeled input/output pairs (<i>X, y</i>) to predict outputs for new unseen inputs.</li>
+                        <li><b>Unsupervised Learning:</b> Only input data (<i>X</i>) is given with no target labels. The algorithm discovers hidden structure, clusters, or compressed features.</li>
+                        <li><b>Reinforcement Learning:</b> An agent interacts with an environment, takes actions, and learns a policy by receiving rewards or penalties.</li>
+                    </ul>
+                    <div class="callout"><b>Focus of This Course:</b> Most industry applications rely on Supervised and Unsupervised Learning—which form the core of scikit-learn and classical ML.</div>
+                `
+            },
+            {
+                title: "Page 5: Supervised Learning Deep Dive",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 5 OF 20</span>
+                    <p>In <b>supervised learning</b>, the user provides the algorithm with pairs of inputs and desired outputs. From these examples, the algorithm learns a function that generalizes to brand-new inputs without human help.</p>
+                    <h4>Common Supervised Learning Applications</h4>
+                    <ul>
+                        <li><b>Zip code recognition:</b> Handwritten digits → digit class (0–9).</li>
+                        <li><b>Medical diagnosis:</b> Ultrasound/MRI image → benign or malignant tumor.</li>
+                        <li><b>Fraud detection:</b> Credit card transaction history → fraud or legitimate.</li>
+                        <li><b>Price prediction:</b> House square footage, bedrooms, location → market price.</li>
+                    </ul>
+                `
+            },
+            {
+                title: "Page 6: Classification — Binary vs. Multiclass",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 6 OF 20</span>
+                    <p>In <b>classification</b>, the goal is to predict a <b>class label</b> from a predefined list of possibilities.</p>
+                    <table>
+                        <tr><th>Type</th><th>Number of Classes</th><th>Examples</th></tr>
+                        <tr><td><b>Binary Classification</b></td><td>Exactly 2 classes (Yes/No, Positive/Negative)</td><td>Spam vs. Not Spam, Fraud vs. Normal, Pass vs. Fail</td></tr>
+                        <tr><td><b>Multiclass Classification</b></td><td>3 or more classes</td><td>Iris species (setosa, versicolor, virginica), Digits (0–9), Language detection</td></tr>
+                    </table>
+                    <p>In binary classification, one class is often called the <i>positive class</i> (e.g., "is spam" or "has disease") and the other the <i>negative class</i>.</p>
+                `
+            },
+            {
+                title: "Page 7: Regression — Predicting Continuous Numbers",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 7 OF 20</span>
+                    <p>In <b>regression</b>, the goal is to predict a <b>continuous floating-point number</b> (real number). There is a natural ordering and continuity between predictions.</p>
+                    <h4>Classic Regression Examples</h4>
+                    <ul>
+                        <li>Predicting a person's annual income ($54,250.75) from education, age, and location.</li>
+                        <li>Predicting crop yield of a farm (in tons per hectare) from rainfall and soil data.</li>
+                        <li>Forecasting tomorrow's maximum temperature in °C.</li>
+                    </ul>
+                    <div class="callout"><b>Quick Rule to Distinguish:</b> Ask yourself: <i>"Is there continuity between the outputs?"</i> Predicting $40,000 vs $40,001 is tiny (Regression). Predicting Cat vs Dog has no "in-between" (Classification).</div>
+                `
+            },
+            {
+                title: "Page 8: Unsupervised Learning Deep Dive",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 8 OF 20</span>
+                    <p>In <b>unsupervised learning</b>, only the input data <b>X</b> is known, and no target output <b>y</b> is provided. Because there is no "teacher" giving correct answers, evaluating unsupervised algorithms is often much harder than supervised ones.</p>
+                    <h4>Key Unsupervised Tasks</h4>
+                    <ul>
+                        <li><b>Dimensionality Reduction:</b> Taking data with hundreds of features and summarizing it in 2D or 3D so humans can plot and understand it.</li>
+                        <li><b>Clustering:</b> Grouping similar items together automatically (e.g., customer segmentation, grouping similar news stories).</li>
+                        <li><b>Anomaly Detection:</b> Spotting unusual outliers (e.g., rare cyber attacks).</li>
+                    </ul>
+                `
+            },
+            {
+                title: "Page 9: Reinforcement Learning Overview",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 9 OF 20</span>
+                    <p><b>Reinforcement Learning (RL)</b> models an <b>agent</b> making sequential decisions in an <b>environment</b> to maximize a cumulative <b>reward</b>.</p>
+                    <ul>
+                        <li><b>State (s):</b> The current situation (e.g., chess board position).</li>
+                        <li><b>Action (a):</b> A move the agent chooses.</li>
+                        <li><b>Reward (r):</b> Feedback signal (+1 for winning, -1 for losing).</li>
+                    </ul>
+                    <p>Famous examples include AlphaGo, game-playing bots, autonomous driving policies, and robotic arm control.</p>
+                `
+            },
+            {
+                title: "Page 10: Samples, Features, Labels & Data Matrix (X, y)",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 10 OF 20</span>
+                    <p>Understanding terminology is essential for reading ML papers and documentation:</p>
+                    <ul>
+                        <li><b>Sample (Data Point / Instance):</b> A single row in your dataset (e.g., one patient, one flower).</li>
+                        <li><b>Feature (Attribute):</b> A column describing a measurable property (e.g., petal length, age, salary).</li>
+                        <li><b>Target / Label (y):</b> The output value we want to predict for each sample.</li>
+                    </ul>
+                    <p>In scikit-learn, <b>X</b> is always a 2D array of shape <code>(n_samples, n_features)</code> and <b>y</b> is a 1D array of shape <code>(n_samples,)</code>.</p>
+                `
+            },
+            {
+                title: "Page 11: Feature Types — Numerical, Categorical & Text",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 11 OF 20</span>
+                    <p>ML algorithms only understand numbers. Knowing your feature types determines how you preprocess them:</p>
+                    <table>
+                        <tr><th>Feature Type</th><th>Examples</th><th>How to Feed into ML</th></tr>
+                        <tr><td><b>Continuous Numerical</b></td><td>Height (172.5 cm), Price ($45.99)</td><td>Use directly (often scaled)</td></tr>
+                        <tr><td><b>Discrete Numerical</b></td><td>Number of bedrooms (1, 2, 3)</td><td>Use directly</td></tr>
+                        <tr><td><b>Categorical (Nominal)</b></td><td>Color (Red, Green, Blue), City</td><td>One-Hot Encoding</td></tr>
+                        <tr><td><b>Ordinal</b></td><td>Size (Small &lt; Medium &lt; Large)</td><td>Integer mapping (0, 1, 2)</td></tr>
+                        <tr><td><b>Text</b></td><td>Email body, product review</td><td>Bag-of-Words / TF-IDF / Embeddings</td></tr>
+                    </table>
+                `
+            },
+            {
+                title: "Page 12: The Essential Python Ecosystem for ML",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 12 OF 20</span>
+                    <p>Python is the dominant language for Machine Learning thanks to its mature open-source scientific ecosystem:</p>
+                    <ul>
+                        <li><b>scikit-learn:</b> The core library for classical ML algorithms (classification, regression, clustering, preprocessing, evaluation).</li>
+                        <li><b>NumPy:</b> High-performance multidimensional arrays (<code>ndarray</code>) and linear algebra.</li>
+                        <li><b>SciPy:</b> Scientific computing and sparse matrices for memory-efficient text/graph storage.</li>
+                        <li><b>pandas:</b> Data wrangling, CSV/Excel loading, filtering, and <code>DataFrame</code> manipulation.</li>
+                        <li><b>matplotlib:</b> Publication-quality 2D plots, histograms, and scatter matrices.</li>
+                        <li><b>Jupyter Notebook:</b> Interactive browser environment combining code, Markdown notes, and inline charts.</li>
+                    </ul>
+                `
+            },
+            {
+                title: "Page 13: Working with NumPy Arrays & SciPy Sparse Matrices",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 13 OF 20</span>
+                    <p>Every piece of data entering scikit-learn is converted into a NumPy array or SciPy sparse matrix:</p>
+                    <pre>import numpy as np
+from scipy import sparse
+
+# Create a 2D NumPy array
+x = np.array([[1, 2, 3], [4, 5, 6]])
+print("Array shape:", x.shape)   # (2, 3)
+
+# Convert a matrix with mostly zeros into a sparse CSR matrix
+eye = np.eye(4)
+sparse_matrix = sparse.csr_matrix(eye)
+print(sparse_matrix)</pre>
+                    <p>Why sparse matrices? In text classification with 100,000 vocabulary words, a single email only uses ~50 words—meaning 99.95% of entries are zero! Sparse matrices store only non-zero entries, saving gigabytes of RAM.</p>
+                `
+            },
+            {
+                title: "Page 14: Inspecting Data with pandas & matplotlib",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 14 OF 20</span>
+                    <p>Never train a model blindly! Always inspect summary statistics, missing values, and class balance first:</p>
+                    <pre>import pandas as pd
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = iris.target
+
+print(df.head())       # First 5 rows
+print(df.describe())   # Mean, std, min, max, quartiles
+print(df['species'].value_counts())</pre>
+                `
+            },
+            {
+                title: "Page 15: First Application — Loading the Iris Dataset",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 15 OF 20</span>
+                    <p>The <b>Iris dataset</b> is the "Hello World" of Machine Learning. A botanist measured <b>150 Iris flowers</b> across 4 features (sepal length, sepal width, petal length, petal width) belonging to 3 species: <i>setosa</i>, <i>versicolor</i>, and <i>virginica</i>.</p>
+                    <pre>from sklearn.datasets import load_iris
+iris_dataset = load_iris()
+print("Keys:", iris_dataset.keys())
+print("Target names:", iris_dataset['target_names'])
+print("Data shape:", iris_dataset['data'].shape)</pre>
+                `
+            },
+            {
+                title: "Page 16: Measuring Success — Generalization & Splitting",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 16 OF 20</span>
+                    <p>You cannot measure how well a model works using the data it trained on—because it can just memorize answers. We split labeled data into a <b>training set (~75%)</b> and a <b>test set (~25%)</b>:</p>
+                    <pre>from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(
+    iris_dataset['data'], iris_dataset['target'], random_state=0
+)
+print("X_train:", X_train.shape)  # (112, 4)
+print("X_test:", X_test.shape)    # (38, 4)</pre>
+                `
+            },
+            {
+                title: "Page 17: Building & Training Your First Model (k-NN)",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 17 OF 20</span>
+                    <p>All estimators in scikit-learn follow the exact same clean API: instantiate the class, call <code>fit(X_train, y_train)</code>, and call <code>predict(X_new)</code>:</p>
+                    <pre>from sklearn.neighbors import KNeighborsClassifier
+knn = KNeighborsClassifier(n_neighbors=1)
+knn.fit(X_train, y_train)
+
+# Predict a brand-new flower
+X_new = np.array([[5, 2.9, 1, 0.2]])
+prediction = knn.predict(X_new)
+print("Predicted species:", iris_dataset['target_names'][prediction])</pre>
+                `
+            },
+            {
+                title: "Page 18: Evaluating Predictions & Accuracy Score",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 18 OF 20</span>
+                    <p>Now let's test our trained k-NN model on the 38 unseen flowers in <code>X_test</code>:</p>
+                    <pre>y_pred = knn.predict(X_test)
+print("Test set score (manual):", np.mean(y_pred == y_test))
+print("Test set score (.score):", knn.score(X_test, y_test))  # ~0.97 (97%)</pre>
+                    <p>A score of 0.97 means our model correctly predicted the species for 97% of the unseen test flowers!</p>
+                `
+            },
+            {
+                title: "Page 19: The Complete End-to-End ML Workflow",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 19 OF 20</span>
+                    <p>Every professional Machine Learning project follows this repeatable 7-step lifecycle:</p>
+                    <ol>
+                        <li><b>Define the problem</b> and success metric.</li>
+                        <li><b>Collect & inspect data</b> (EDA, missing values, outliers).</li>
+                        <li><b>Split data</b> into Train / Validation / Test sets.</li>
+                        <li><b>Preprocess & engineer features</b> (scaling, encoding).</li>
+                        <li><b>Train baseline & candidate models</b>.</li>
+                        <li><b>Tune hyperparameters</b> using Validation / Cross-Validation.</li>
+                        <li><b>Evaluate ONCE on the Test Set</b> and deploy to production.</li>
+                    </ol>
+                `
+            },
+            {
+                title: "Page 20: Chapter 1 Summary & Key Takeaways",
+                content: `
+                    <span class="page-badge">MODULE 1 • PAGE 20 OF 20</span>
+                    <div class="callout">
+                        <b>Congratulations! You finished the 20-page textbook chapter for Module 1!</b>
+                        <ul class="mt-2">
+                            <li><b>ML</b> extracts patterns from data rather than relying on hand-coded rules.</li>
+                            <li><b>Supervised learning</b> uses labeled pairs (X, y) for <i>Classification</i> (categories) and <i>Regression</i> (numbers).</li>
+                            <li><b>Unsupervised learning</b> discovers hidden structure in unlabeled data (X).</li>
+                            <li>Always split data into <b>Train / Validation / Test</b> sets to measure true generalization.</li>
+                            <li>scikit-learn provides a unified <code>fit()</code> / <code>predict()</code> / <code>score()</code> interface.</li>
+                        </ul>
+                    </div>
+                    <p>Click the button below to mark all 20 pages as read and unlock your <b>20 MCQ Quiz</b>!</p>
+                `
+            }
+        ],
+        tasks: [
+            { id: "m1t1", title: "Task 1: Classify the ML Problem Type", prompt: "A bank wants to predict whether a transaction is 'Fraud' or 'Legitimate' using past labeled transactions. Type: Classification or Regression.", answer: "classification", hint: "It predicts a discrete category." },
+            { id: "m1t2", title: "Task 2: Identify the Output Type", prompt: "Predicting a person's exact annual salary ($54,200.50) from years of experience is called: Classification or Regression?", answer: "regression", hint: "Salary is a continuous numerical value." },
+            { id: "m1t3", title: "Task 3: Supervised vs Unsupervised", prompt: "Grouping news articles into topics with NO labels provided is what type of learning? (Supervised or Unsupervised)", answer: "unsupervised", hint: "No target labels (y) are given." }
+        ],
+        mcqs: [
+            { q: "What is the main goal of Machine Learning?", o: ["Writing hard-coded if-else rules", "Extracting knowledge and patterns from data", "Designing computer hardware", "Deleting old databases"], a: 1 },
+            { q: "In supervised learning, what is provided to the algorithm during training?", o: ["Only unlabeled input data", "Input/output pairs (features and labels)", "Only target labels", "No data at all"], a: 1 },
+            { q: "Predicting whether an email is 'spam' or 'not spam' is an example of:", o: ["Binary classification", "Regression", "Clustering", "Dimensionality reduction"], a: 0 },
+            { q: "Predicting a continuous number like house price is called:", o: ["Classification", "Clustering", "Regression", "Reinforcement"], a: 2 },
+            { q: "In a dataset table, each row represents a:", o: ["Feature", "Sample (data point)", "Hyperparameter", "Label"], a: 1 },
+            { q: "In a dataset table, each column describing a property is called a:", o: ["Sample", "Feature", "Model", "Epoch"], a: 1 },
+            { q: "Which learning type works with NO known output labels?", o: ["Supervised learning", "Unsupervised learning", "Binary classification", "Linear regression"], a: 1 },
+            { q: "Classifying Iris flowers into 3 species is an example of:", o: ["Multiclass classification", "Binary classification", "Regression", "Clustering"], a: 0 },
+            { q: "In scikit-learn, the feature matrix is conventionally named:", o: ["y (lowercase)", "X (uppercase)", "M (uppercase)", "f (lowercase)"], a: 1 },
+            { q: "In scikit-learn, the target label array is conventionally named:", o: ["X (uppercase)", "y (lowercase)", "T (uppercase)", "D (uppercase)"], a: 1 },
+            { q: "Which Python library is widely used for classical ML algorithms?", o: ["scikit-learn", "Photoshop", "VLC", "Audacity"], a: 0 },
+            { q: "What is a NumPy ndarray?", o: ["A text document", "A multidimensional array for numerical data", "A web server", "A database table"], a: 1 },
+            { q: "Which library provides DataFrame structures similar to Excel tables?", o: ["pandas", "matplotlib", "nltk", "pygame"], a: 0 },
+            { q: "Which library is primarily used for plotting graphs in Python?", o: ["matplotlib", "scikit-learn", "scipy", "sqlite3"], a: 0 },
+            { q: "How should you measure if a supervised model works well?", o: ["By checking if code compiles", "By evaluating predictions on unseen test data", "By using all data for training only", "By guessing"], a: 1 },
+            { q: "Which of these is a regression task?", o: ["Identifying handwriting digits 0-9", "Predicting tomorrow's temperature in °C", "Detecting face vs no face", "Sorting emails into folders"], a: 1 },
+            { q: "Which of these is a binary classification task?", o: ["Predicting exact rainfall in mm", "Predicting pass or fail", "Grouping customers by behavior", "Estimating car mileage"], a: 1 },
+            { q: "What does 'generalization' mean in ML?", o: ["Memorizing the training set perfectly", "Performing accurately on new, unseen data", "Making the dataset smaller", "Removing all features"], a: 1 },
+            { q: "Finding hidden topics in millions of unlabeled documents is:", o: ["Unsupervised learning", "Supervised regression", "Binary classification", "Manual labeling"], a: 0 },
+            { q: "Why do we use sparse matrices for text data?", o: ["Most entries are zero, so storing only non-zero entries saves RAM", "To make files bigger", "To delete text", "Only for images"], a: 0 }
+        ]
+    },
+    {
+        id: 2,
+        title: "Train, Validation & Test Splits",
+        subtitle: "Generalization, Overfitting, Underfitting & Cross-Validation",
+        lessons: [
+            { title: "Lesson 2.1: Why You Must Never Evaluate on Training Data", content: `<p>If you test a model on the same data used to build it, it can memorize every training example and score <b>100% accuracy</b> while failing on real-world unseen data. Splitting data into a <b>Training Set (~75%)</b> and a <b>Test Set (~25%)</b> measures true generalization.</p><pre>from sklearn.model_selection import train_test_split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)</pre>` },
+            { title: "Lesson 2.2: The Validation Set (3-Way Split)", content: `<p>Tuning hyperparameters on the test set causes optimistic bias. Instead, use a <b>3-way split</b>: <b>Training Set</b> (fit model), <b>Validation Set</b> (tune parameters), and <b>Test Set</b> (final unbiased exam).</p><div class="callout"><b>Analogy:</b> Training = Homework. Validation = Mock Exams. Test = Final University Exam.</div>` },
+            { title: "Lesson 2.3: Overfitting vs Underfitting", content: `<p><b>Underfitting</b> (high bias) happens when the model is too simple (low train & low test score). <b>Overfitting</b> (high variance) happens when the model memorizes noise (99% train, 60% test score).</p>` },
+            { title: "Lesson 2.4: Model Complexity Curve", content: `<p>As complexity rises, training accuracy rises steadily to 100%, while validation/test accuracy rises to a <b>sweet spot</b> and then drops due to overfitting.</p>` },
+            { title: "Lesson 2.5: Cross-Validation & Validation Set Overfitting", content: `<p><b>K-Fold Cross-Validation</b> evaluates across K rotating folds for reliable scores. Even then, checking thousands of parameter combinations risks <b>overfitting the validation set</b>—so keep your final Test Set untouched!</p>` }
+        ],
+        tasks: [
+            { id: "m2t1", title: "Task 1: Identify the Dataset Split", prompt: "Which split is used strictly at the VERY END to measure unbiased generalization on unseen data? (Training / Validation / Test)", answer: "test", hint: "Never touched during tuning." },
+            { id: "m2t2", title: "Task 2: Diagnose the Model", prompt: "A model gets 99% accuracy on Training data, but only 58% accuracy on Test data. Is it Overfitting or Underfitting?", answer: "overfitting", hint: "High train score, low test score." },
+            { id: "m2t3", title: "Task 3: Hyperparameter Tuning Split", prompt: "Which split is used to tune hyperparameters without overfitting the test set? (Training / Validation / Test)", answer: "validation", hint: "Sits between training and testing." }
+        ],
+        mcqs: [
+            { q: "What is the main purpose of the training set?", o: ["To build/fit the model", "Final unseen evaluation", "Delete outliers", "Tune server RAM"], a: 0 },
+            { q: "What is the main purpose of the test set?", o: ["Fit model weights", "Tune hyperparameters repeatedly", "Evaluate final generalization on unseen data", "Replace features"], a: 2 },
+            { q: "What is the default split ratio of train_test_split in scikit-learn?", o: ["50% / 50%", "75% train / 25% test", "99% / 1%", "10% / 90%"], a: 1 },
+            { q: "Why should data be shuffled before splitting?", o: ["If data is sorted by label, one split may miss classes", "To slow down training", "To delete duplicates", "To double rows"], a: 0 },
+            { q: "What does setting random_state=0 in train_test_split guarantee?", o: ["100% accuracy", "Reproducible identical splits every run", "Faster CPU", "No overfitting"], a: 1 },
+            { q: "A model with 99% train accuracy and 60% test accuracy is:", o: ["Underfitting", "Overfitting", "Perfectly tuned", "Unsupervised"], a: 1 },
+            { q: "A model with 55% train accuracy and 53% test accuracy is:", o: ["Overfitting", "Underfitting", "Perfect", "Memorized"], a: 1 },
+            { q: "Which set is used to evaluate different parameter settings?", o: ["Validation set", "Test set", "Raw file", "None"], a: 0 },
+            { q: "Why is it dangerous to tune parameters on the test set?", o: ["It makes test scores optimistically biased", "It deletes the test set", "It causes underfitting", "It stops Python"], a: 0 },
+            { q: "What is the danger of repeatedly picking parameters using the validation set?", o: ["Overfitting the parameters to the validation set", "Increasing training size", "Removing noise", "Nothing"], a: 0 },
+            { q: "More training data generally helps to:", o: ["Allow more complex models without overfitting", "Force underfitting", "Break scikit-learn", "Slow accuracy"], a: 0 },
+            { q: "The best model complexity is where:", o: ["Training accuracy is 100%", "Test/validation accuracy is maximized", "Features are zero", "Model is simplest possible"], a: 1 },
+            { q: "What is K-Fold Cross-Validation?", o: ["Splitting data into K parts and rotating validation fold", "Dropping K columns", "Using only K rows", "Multiplying accuracy by K"], a: 0 },
+            { q: "If a dataset is very imbalanced, what split should you use?", o: ["Stratified split", "Empty split", "No split", "Random label flip"], a: 0 },
+            { q: "Evaluating a model on its own training set leads to:", o: ["Overly optimistic accuracy estimate", "True generalization score", "Zero variance", "Lower train score"], a: 0 },
+            { q: "Which symptom indicates underfitting?", o: ["High train score, low test score", "Low train score and low test score", "100% test score", "Zero training time"], a: 1 },
+            { q: "What reduces overfitting?", o: ["Adding regularization or getting more data", "Making model infinitely complex", "Removing test set", "Ignoring validation"], a: 0 },
+            { q: "In a 3-way split, the data is divided into:", o: ["Train, Validation, Test", "Train, Copy, Backup", "X, Y, Z", "Input, Output, Null"], a: 0 },
+            { q: "The validation set acts as a proxy for:", o: ["Unseen future data during tuning", "The training set", "Missing values", "Raw text"], a: 0 },
+            { q: "When is the final test set score computed?", o: ["After selecting the final model and parameters", "Before training", "On every single iteration", "Never"], a: 0 }
+        ]
+    },
+    {
+        id: 3,
+        title: "k-NN & Linear Models",
+        subtitle: "Distance Voting, Linear Regression, Ridge, Lasso & Logistic",
+        lessons: [
+            { title: "Lesson 3.1: k-Nearest Neighbors (k-NN)", content: `<p>k-NN stores the training set and predicts using the <b>k</b> closest points via Euclidean distance.</p><div class="formula">d(x, z) = √[ Σ (xᵢ − zᵢ)² ]</div>` },
+            { title: "Lesson 3.2: Linear Regression (OLS)", content: `<p>Minimizes Mean Squared Error (MSE) to fit <code>ŷ = w·x + b</code>.</p>` },
+            { title: "Lesson 3.3: Ridge Regression (L2)", content: `<p>Adds L2 penalty controlled by <code>alpha</code> to keep weights close to zero and reduce overfitting.</p>` },
+            { title: "Lesson 3.4: Lasso Regression (L1)", content: `<p>Adds L1 penalty that forces unimportant feature weights to <b>exact zero</b> (automatic feature selection).</p>` },
+            { title: "Lesson 3.5: Logistic Regression", content: `<p>Linear classification algorithm using the sigmoid function. Higher <code>C</code> = less regularization (more complex model).</p>` }
+        ],
+        tasks: [
+            { id: "m3t1", title: "Task 1: k-NN Prediction", prompt: "With k=3, a new point's 3 nearest neighbors are labeled: [Blue, Red, Blue]. What class will k-NN predict?", answer: "blue", hint: "Majority vote wins!" },
+            { id: "m3t2", title: "Task 2: Which Regularization Sets Weights to Zero?", prompt: "Between Ridge (L2) and Lasso (L1), which one shrinks some coefficients to exactly zero?", answer: "lasso", hint: "Uses L1 penalty." },
+            { id: "m3t3", title: "Task 3: Linear Equation Prediction", prompt: "If ŷ = 2x + 3 and x = 5, what is the predicted value ŷ?", answer: "13", hint: "2 * 5 + 3 = ?" }
+        ],
+        mcqs: [
+            { q: "How does k-NN build its model during fit()?", o: ["Computes a complex neural net", "Simply stores the training dataset", "Drops all features", "Trains 100 trees"], a: 1 },
+            { q: "What happens when k=1 in k-NN classification?", o: ["Very smooth boundary", "Very complex boundary that overfits training points", "Underfits badly", "Ignores distance"], a: 1 },
+            { q: "For regression, k-NN predicts by taking the:", o: ["Average of the k nearest neighbors' targets", "Sum of all features", "Mode of labels", "Median feature"], a: 0 },
+            { q: "What is the default distance metric in scikit-learn KNeighborsClassifier?", o: ["Euclidean distance", "Cosine similarity", "Edit distance", "Hamming distance"], a: 0 },
+            { q: "Which is a weakness of k-NN?", o: ["Slow prediction on very large datasets", "Cannot do classification", "Needs no training data", "Always linear"], a: 0 },
+            { q: "Linear regression minimizes which metric?", o: ["Mean Squared Error (MSE)", "Number of rows", "Tree depth", "Entropy"], a: 0 },
+            { q: "In ŷ = w·x + b, what is b?", o: ["Bias / intercept", "Learning rate", "Number of neighbors", "Label"], a: 0 },
+            { q: "Which penalty does Ridge regression use?", o: ["L2 penalty (squared weights)", "L1 penalty", "No penalty", "Tree pruning"], a: 0 },
+            { q: "Which penalty does Lasso regression use?", o: ["L1 penalty (absolute weights)", "L2 penalty", "Drop penalty", "None"], a: 0 },
+            { q: "Increasing alpha in Ridge regression makes the model:", o: ["Simpler (weights closer to zero)", "More complex", "Ignore L2 penalty", "Overfit more"], a: 0 },
+            { q: "Decreasing alpha in Ridge regression makes the model:", o: ["Closer to ordinary linear regression", "Simpler", "Zero weights", "Constant"], a: 0 },
+            { q: "Which regression method sets some coefficients to exactly 0?", o: ["Lasso", "Ridge", "OLS", "k-NN"], a: 0 },
+            { q: "Logistic Regression is actually used for:", o: ["Classification", "Clustering", "Image compression", "File storage"], a: 0 },
+            { q: "In LogisticRegression, a HIGHER value of C means:", o: ["Less regularization (more complex model)", "More regularization", "Simpler model", "All weights 0"], a: 0 },
+            { q: "In LogisticRegression, a LOWER value of C means:", o: ["Stronger regularization (simpler model)", "Less regularization", "Overfitting", "No penalty"], a: 0 },
+            { q: "Linear models work particularly well when:", o: ["Number of features is very large compared to samples", "Data is tiny and noisy", "Features are completely random", "Never"], a: 0 },
+            { q: "As k increases in k-NN, the decision boundary becomes:", o: ["Smoother (simpler)", "More jagged", "Identical to k=1", "Linear"], a: 0 },
+            { q: "Which model is best when only a few features truly matter?", o: ["Lasso", "k-NN", "OLS", "None"], a: 0 },
+            { q: "Does k-NN require feature scaling if features have very different ranges?", o: ["Yes, distance metrics are sensitive to scale", "No, never", "Only for labels", "Only for strings"], a: 0 },
+            { q: "What is the sign of a positive weight w[i] in linear regression?", o: ["As feature x[i] increases, prediction increases", "Prediction decreases", "No effect", "Weight is ignored"], a: 0 }
+        ]
+    },
+    {
+        id: 4,
+        title: "Decision Trees & Ensembles",
+        subtitle: "Pre-pruning, Random Forests & Gradient Boosted Trees",
+        lessons: [
+            { title: "Lesson 4.1: How Decision Trees Work", content: `<p>Learns if/else questions leading to a decision. Completely invariant to feature scaling!</p>` },
+            { title: "Lesson 4.2: Pre-pruning", content: `<p>Use <code>max_depth</code>, <code>max_leaf_nodes</code>, or <code>min_samples_leaf</code> to stop overfitting.</p>` },
+            { title: "Lesson 4.3: Feature Importance & Extrapolation", content: `<p>Feature importances sum to 1.0. Trees cannot extrapolate outside training ranges.</p>` },
+            { title: "Lesson 4.4: Random Forests", content: `<p>Ensemble of parallel bootstrapped trees with random feature subsets to reduce overfitting.</p>` },
+            { title: "Lesson 4.5: Gradient Boosting", content: `<p>Sequential shallow trees where each new tree fixes previous errors using <code>learning_rate</code>.</p>` }
+        ],
+        tasks: [
+            { id: "m4t1", title: "Task 1: Scaling Sensitivity", prompt: "Do Decision Trees require feature scaling like StandardScaler? (Type: Yes or No)", answer: "no", hint: "Trees split one feature at a time." },
+            { id: "m4t2", title: "Task 2: Parameter to Limit Depth", prompt: "Which scikit-learn parameter limits how deep a Decision Tree can grow? (Hint: max_...)", answer: "max_depth", hint: "Starts with max_ and ends with depth." },
+            { id: "m4t3", title: "Task 3: Sequential vs Parallel Ensemble", prompt: "Which ensemble builds trees sequentially where each tree fixes previous errors? (Random Forest / Gradient Boosting)", answer: "gradient boosting", hint: "Uses learning_rate." }
+        ],
+        mcqs: [
+            { q: "How does a Decision Tree make predictions?", o: ["Hierarchy of if/else questions", "Matrix inversion", "Distance averaging", "Sigmoid curve"], a: 0 },
+            { q: "What happens if a Decision Tree is completely unrestricted?", o: ["It severely overfits the training data", "It underfits", "It gets 0% train accuracy", "It removes features"], a: 0 },
+            { q: "Which technique stops tree growth early to prevent overfitting?", o: ["Pre-pruning (e.g., max_depth)", "Removing test set", "Adding noise", "Scaling features"], a: 0 },
+            { q: "Feature importance values in a tree sum up to:", o: ["1.0", "0.0", "100", "Number of rows"], a: 0 },
+            { q: "What is a major advantage of Decision Trees?", o: ["Easy to interpret and require no feature scaling", "Never overfit", "Extrapolate smoothly outside training range", "Fastest on text"], a: 0 },
+            { q: "Can Decision Trees extrapolate outside the range of training data?", o: ["No, they can only predict within training range", "Yes, infinitely", "Only for classification", "Always"], a: 0 },
+            { q: "How does a Random Forest reduce overfitting?", o: ["By averaging predictions of many diverse trees", "By using only 1 tree", "By removing all splits", "By doubling max_depth"], a: 0 },
+            { q: "What is bootstrapping in Random Forest?", o: ["Sampling rows with replacement to create varied datasets", "Deleting half the data", "Sorting labels", "Scaling to 0-1"], a: 0 },
+            { q: "In Random Forest, max_features controls:", o: ["How many random features are considered at each split", "Total rows", "Number of trees", "Label count"], a: 0 },
+            { q: "Increasing n_estimators in Random Forest generally:", o: ["Produces a more robust ensemble by averaging more trees", "Causes severe overfitting", "Shrinks data", "Removes labels"], a: 0 },
+            { q: "How does Gradient Boosting build trees?", o: ["Sequentially, each correcting prior errors", "Completely independently in parallel", "Randomly without targets", "Only 1 deep tree"], a: 0 },
+            { q: "What does learning_rate control in Gradient Boosting?", o: ["How strongly each tree corrects previous trees' mistakes", "Total dataset rows", "Number of classes", "CPU threads"], a: 0 },
+            { q: "A lower learning_rate in Gradient Boosting typically requires:", o: ["More trees (n_estimators)", "Fewer trees", "No trees", "Higher max_depth"], a: 0 },
+            { q: "Trees in Gradient Boosting are usually:", o: ["Very shallow (e.g., max_depth 1 to 5)", "Depth 500", "Unpruned", "Linear only"], a: 0 },
+            { q: "Which parameter in Random Forest sets how many trees to build?", o: ["n_estimators", "max_depth", "C", "alpha"], a: 0 },
+            { q: "Feature importances of Random Forest are generally:", o: ["More reliable than a single tree", "Always zero", "Identical to OLS", "Less accurate"], a: 0 },
+            { q: "A feature with importance 0.0 in a tree means:", o: ["The tree never used that feature", "It is the most important", "It has missing values", "It is negative"], a: 0 },
+            { q: "Which algorithm is often a top performer on tabular/structured data?", o: ["Gradient Boosted Trees / Random Forests", "k-NN with k=1", "Naive constant baseline", "None"], a: 0 },
+            { q: "Which is slower to tune carefully: Random Forest or Gradient Boosting?", o: ["Gradient Boosting", "Random Forest", "Single tree", "None"], a: 0 },
+            { q: "Decision trees handle both numerical and...", o: ["Binary/categorical splits without scaling", "Audio streams directly", "Unformatted videos", "Nothing else"], a: 0 }
+        ]
+    },
+    {
+        id: 5,
+        title: "SVMs & Neural Networks",
+        subtitle: "Kernel Trick, Support Vectors, MLP & Activations",
+        lessons: [
+            { title: "Lesson 5.1: Kernelized SVMs", content: `<p>Uses the kernel trick (like RBF) to separate nonlinear data; only Support Vectors define the boundary.</p>` },
+            { title: "Lesson 5.2: Tuning gamma and C", content: `<p>Small <code>gamma</code> = broad smooth boundary. Large <code>gamma</code> = tight complex boundary.</p>` },
+            { title: "Lesson 5.3: Mandatory Feature Scaling", content: `<p>Both SVMs and Neural Networks require <code>StandardScaler</code> or <code>MinMaxScaler</code>.</p>` },
+            { title: "Lesson 5.4: MLP & Activations", content: `<p>ReLU sets negatives to 0; tanh maps to [-1, 1]; Sigmoid maps to [0, 1].</p>` },
+            { title: "Lesson 5.5: Regularizing MLPs", content: `<p>Use <code>alpha</code> (L2 penalty) and moderate <code>hidden_layer_sizes</code>.</p>` }
+        ],
+        tasks: [
+            { id: "m5t1", title: "Task 1: ReLU Activation", prompt: "What is the output of ReLU(-7.5)?", answer: "0", hint: "ReLU turns negatives into 0." },
+            { id: "m5t2", title: "Task 2: SVM Boundary Points", prompt: "What are the critical training points closest to the SVM decision boundary called? (2 words: Support ...)", answer: "support vectors", hint: "They support the margin." },
+            { id: "m5t3", title: "Task 3: Preprocessing Requirement", prompt: "Should you scale features before training an RBF SVM? (Yes or No)", answer: "yes", hint: "SVMs are very sensitive to scale." }
+        ],
+        mcqs: [
+            { q: "What are Support Vectors in an SVM?", o: ["Training points that lie on the border between classes", "Random outliers", "Average features", "All training points"], a: 0 },
+            { q: "What does the RBF kernel do in an SVM?", o: ["Computes distance-based similarity in infinite-dimensional space", "Removes features", "Creates trees", "Sorts rows"], a: 0 },
+            { q: "In RBF SVM, gamma controls:", o: ["The width of the Gaussian kernel (influence of a single point)", "Number of trees", "Label count", "RAM"], a: 0 },
+            { q: "A very high gamma in RBF SVM leads to:", o: ["Complex boundary focusing tightly on single points (overfitting)", "Smooth linear boundary", "Underfitting", "Zero accuracy"], a: 0 },
+            { q: "In SVM, parameter C controls:", o: ["Regularization / penalty for misclassified points", "Number of layers", "Tree depth", "Kernel type"], a: 0 },
+            { q: "Do SVMs require feature scaling?", o: ["Yes, strictly recommended", "No", "Only for target y", "Never"], a: 0 },
+            { q: "What is the output of ReLU(x) when x < 0?", o: ["0", "x", "-x", "1"], a: 0 },
+            { q: "What is the output of ReLU(5)?", o: ["5", "0", "-5", "1"], a: 0 },
+            { q: "What is the output range of the tanh activation function?", o: ["-1 to +1", "0 to 1", "0 to infinity", "-100 to 100"], a: 0 },
+            { q: "Why are nonlinear activation functions essential in MLPs?", o: ["Without them, multiple layers equal a single linear model", "They speed up printing", "They delete weights", "They are optional"], a: 0 },
+            { q: "What is a hidden layer?", o: ["Intermediate layer of neurons between input and output", "Encrypted file", "Missing data", "Test set"], a: 0 },
+            { q: "Which scikit-learn class implements a feedforward neural network classifier?", o: ["MLPClassifier", "SVC", "RandomForest", "KMeans"], a: 0 },
+            { q: "How does MLP control overfitting?", o: ["L2 penalty (alpha) and limiting hidden layer sizes", "Setting alpha=0", "Removing test set", "Using no activations"], a: 0 },
+            { q: "Does a neural network weight initialization affect results?", o: ["Yes, random_state helps reproducibility", "No, never", "Only on text", "Never changes"], a: 0 },
+            { q: "What is the sigmoid function output range?", o: ["0 to 1", "-1 to 1", "0 to 100", "-inf to +inf"], a: 0 },
+            { q: "What is the main drawback of deep neural networks on small datasets?", o: ["Long training time and high risk of overfitting", "Always underfit", "Cannot learn patterns", "No weights"], a: 0 },
+            { q: "In an MLP, the input layer has one node per:", o: ["Feature", "Row/sample", "Class label", "Epoch"], a: 0 },
+            { q: "Which preprocessing is best before MLP training?", o: ["StandardScaler (mean 0, variance 1)", "No scaling", "Deleting labels", "Multiplying by 1000"], a: 0 },
+            { q: "A small value of C in SVM yields:", o: ["Strong regularization and simpler boundary", "Exact memorization", "No margin", "Error"], a: 0 },
+            { q: "SVMs work particularly well on:", o: ["Low- and high-dimensional data with moderate sample sizes", "100 million raw rows", "Unlabeled text only", "Missing labels"], a: 0 }
+        ]
+    },
+    {
+        id: 6,
+        title: "Unsupervised Learning & Clustering",
+        subtitle: "Scaling, PCA & k-Means Clustering",
+        lessons: [
+            { title: "Lesson 6.1: Preprocessing & Scaling", content: `<p>Always call <code>scaler.fit(X_train)</code> on the Training set ONLY to prevent data leakage.</p>` },
+            { title: "Lesson 6.2: PCA", content: `<p>Reduces dimensionality while keeping maximum variance along orthogonal principal components.</p>` },
+            { title: "Lesson 6.3: k-Means Algorithm", content: `<p>Repeats assigning points to the nearest centroid and moving centroids to the mean of assigned points.</p>` },
+            { title: "Lesson 6.4: Limitations of k-Means", content: `<p>Requires specifying <code>k</code> in advance and assumes roughly spherical clusters.</p>` },
+            { title: "Lesson 6.5: Evaluating Unsupervised Models", content: `<p>Use Silhouette score, visual inspection, or downstream supervised performance.</p>` }
+        ],
+        tasks: [
+            { id: "m6t1", title: "Task 1: Prevent Data Leakage", prompt: "When scaling data, should you call scaler.fit() on the Training set only? (Type: Training)", answer: "training", hint: "Never leak test set statistics." },
+            { id: "m6t2", title: "Task 2: MinMaxScaler Range", prompt: "What is the maximum value produced by default MinMaxScaler? (Enter a number)", answer: "1", hint: "Scales to [0, 1]." },
+            { id: "m6t3", title: "Task 3: PCA Goal", prompt: "What does PCA reduce in a dataset? (Type: Dimensionality)", answer: "dimensionality", hint: "Compresses many features into fewer components." }
+        ],
+        mcqs: [
+            { q: "What does StandardScaler do to each feature?", o: ["Sets mean to 0 and variance to 1", "Scales strictly to 0–100", "Removes features", "Adds noise"], a: 0 },
+            { q: "What does MinMaxScaler do?", o: ["Scales all features into range [0, 1]", "Computes mean 0", "Clusters data", "Splits rows"], a: 0 },
+            { q: "To avoid data leakage, scaler.fit() must be called on:", o: ["Training set only", "Test set only", "Full dataset before split", "Validation set only"], a: 0 },
+            { q: "What is the goal of PCA?", o: ["Dimensionality reduction while keeping maximum variance", "Binary classification", "Counting labels", "Regression"], a: 0 },
+            { q: "PCA is what type of learning algorithm?", o: ["Unsupervised", "Supervised", "Reinforcement", "Manual"], a: 0 },
+            { q: "Does PCA require scaling features first if scales differ?", o: ["Yes, otherwise large-scale features dominate variance", "No", "Only for labels", "Never"], a: 0 },
+            { q: "What are the two repeating steps of k-Means?", o: ["Assign points to nearest centroid & recompute centroids", "Train tree & prune tree", "Scale & split", "Sort & delete"], a: 0 },
+            { q: "What must you specify before running k-Means?", o: ["The number of clusters k", "Target labels y", "Test accuracy", "Tree depth"], a: 0 },
+            { q: "When does k-Means stop iterating?", o: ["When cluster assignments stop changing", "After 1 row", "When accuracy is 100%", "Never"], a: 0 },
+            { q: "What cluster shape does k-Means assume?", o: ["Roughly spherical/convex shapes of similar size", "Arbitrary spirals", "Two interleaving moons", "Lines"], a: 0 },
+            { q: "Which metric evaluates clustering quality WITHOUT true labels?", o: ["Silhouette score", "Accuracy", "RMSE", "F1-score"], a: 0 },
+            { q: "The center of a cluster in k-Means is called a:", o: ["Centroid", "Support vector", "Root node", "Leaf"], a: 0 },
+            { q: "Does k-Means guarantee finding the global optimum every time?", o: ["No, initialization affects the result", "Yes, always", "Only with 1 row", "Always 0 error"], a: 0 },
+            { q: "Which unsupervised method reduces data to 2D specifically for visualization?", o: ["PCA / t-SNE", "OLS", "LogisticRegression", "Ridge"], a: 0 },
+            { q: "What is the first principal component in PCA?", o: ["Direction of maximum variance in the data", "Direction of minimum variance", "Random axis", "Target label"], a: 0 },
+            { q: "All principal components in PCA are:", o: ["Orthogonal (uncorrelated) to each other", "Identical", "Parallel", "Labeled"], a: 0 },
+            { q: "In scikit-learn, what method transforms test data after fitting scaler on train?", o: ["scaler.transform(X_test)", "scaler.fit(X_test)", "scaler.delete()", "scaler.predict()"], a: 0 },
+            { q: "RobustScaler uses which statistics instead of mean/std?", o: ["Median and quartiles (less sensitive to outliers)", "Min and max", "Mode", "Zero"], a: 0 },
+            { q: "Can unsupervised learning be used as a preprocessing step for supervised learning?", o: ["Yes, e.g., scaling or PCA before SVM", "No, never", "Only for k=1", "Error"], a: 0 },
+            { q: "Why is evaluating unsupervised learning harder than supervised learning?", o: ["There are no ground-truth target labels", "Too many labels", "Too fast", "No Python support"], a: 0 }
+        ]
+    }
+];
+
+const KEY = 'ml_mastery_complete_singlepage_v1';
+let state = JSON.parse(localStorage.getItem(KEY) || JSON.stringify({ theme: 'dark', xp: 0, modules: {} }));
+
+function getModState(id) {
+    if (!state.modules[id]) state.modules[id] = { readDone: false, mcqDone: false, mcqScore: 0, tasksDone: {}, completed: false };
+    return state.modules[id];
+}
+function isUnlocked(id) { return id === 1 || !!getModState(id - 1).completed; }
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); updateSidebar(); }
+
+function checkModuleCompletion(id) {
+    const mod = CURRICULUM.find(m => m.id === id);
+    const ms = getModState(id);
+    if (ms.readDone && ms.mcqDone && mod.tasks.every(t => ms.tasksDone[t.id]) && !ms.completed) {
+        ms.completed = true; state.xp += 200; save();
+        toast(`🎉 Module ${id} Mastered! Next module unlocked (+200 XP)`);
+        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70 });
+    }
+}
+function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3200);
+}
+function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); }
+function applyTheme() {
+    const h = document.documentElement, b = document.body;
+    const icon = document.getElementById('themeIcon'), txt = document.getElementById('themeText');
+    if (state.theme === 'dark') {
+        h.classList.add('dark'); h.classList.remove('light');
+        b.className = 'bg-mesh-dark text-slate-100 min-h-screen flex flex-col';
+        if (icon) icon.className = 'fa-solid fa-sun text-amber-400';
+        if (txt) txt.textContent = 'Light Mode';
+    } else {
+        h.classList.remove('dark'); h.classList.add('light');
+        b.className = 'bg-mesh-light text-slate-900 min-h-screen flex flex-col';
+        if (icon) icon.className = 'fa-solid fa-moon text-indigo-600';
+        if (txt) txt.textContent = 'Dark Mode';
+    }
+}
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    document.getElementById('sidebarOverlay').classList.toggle('hidden');
+}
+function resetProgress() {
+    if (!confirm('Reset all module progress and XP?')) return;
+    state = { theme: state.theme, xp: 0, modules: {} }; save(); showDashboard();
+}
+function updateSidebar() {
+    const done = CURRICULUM.filter(m => getModState(m.id).completed).length;
+    const pct = Math.round((done / CURRICULUM.length) * 100);
+    document.getElementById('sidebarPct').textContent = pct + '%';
+    document.getElementById('sidebarBar').style.width = pct + '%';
+    document.getElementById('sidebarDoneCount').textContent = `${done} / ${CURRICULUM.length} Completed`;
+    document.getElementById('sidebarXP').textContent = state.xp + ' XP';
+    document.getElementById('headerXP').textContent = state.xp + ' XP';
+    document.getElementById('sidebarModules').innerHTML = CURRICULUM.map(m => {
+        const u = isUnlocked(m.id), d = getModState(m.id).completed;
+        return `<button onclick="${u ? `openModule(${m.id}, 'learn')` : `toast('Complete Module ${m.id-1} first!')`}"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${u ? 'hover:bg-indigo-500/15 cursor-pointer' : 'opacity-45 cursor-not-allowed'}">
+            <span class="truncate text-left">${m.id}. ${m.title}</span>
+            ${d ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : u ? '<i class="fa-solid fa-lock-open text-cyan-400"></i>' : '<i class="fa-solid fa-lock text-slate-500"></i>'}
+        </button>`;
+    }).join('');
+}
+
+function showDashboard() {
+    document.getElementById('headerTitle').textContent = 'Dashboard';
+    document.getElementById('mainContent').innerHTML = `
+    <div class="fade-in-up space-y-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-3">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-400 text-xs font-bold border border-cyan-500/30">Single-Page Complete Textbook</span>
+            <h1 class="text-3xl sm:text-4xl font-black text-gradient">Machine Learning Mastery</h1>
+            <p class="text-sm text-slate-400 max-w-2xl">Everything in one HTML page! <b>Module 1 includes all 20 textbook pages</b>, plus every module has <b>20 MCQs</b> and <b>3 hands-on tasks</b> with sequential unlocking.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${CURRICULUM.map(m => {
+                const u = isUnlocked(m.id), ms = getModState(m.id);
+                const tc = m.tasks.filter(t => ms.tasksDone[t.id]).length;
+                return `<div onclick="${u ? `openModule(${m.id}, 'learn')` : `toast('Complete Module ${m.id-1} first!')`}"
+                    class="glass-card ${u ? 'glass-card-hover cursor-pointer' : 'opacity-50 cursor-not-allowed'} rounded-2xl p-5 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-extrabold text-cyan-400">MODULE ${m.id}</span>
+                        ${ms.completed ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">DONE</span>' : u ? '<i class="fa-solid fa-lock-open text-cyan-400 text-xs"></i>' : '<i class="fa-solid fa-lock text-slate-500 text-xs"></i>'}
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base">${m.title}</h3>
+                        <p class="text-xs text-slate-400 mt-1">${m.subtitle}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-700/40 flex justify-between text-[11px] font-semibold">
+                        <span class="${ms.readDone ? 'text-emerald-400' : 'text-slate-400'}">${ms.readDone ? '✓' : '○'} ${m.lessons.length} Pages</span>
+                        <span class="${ms.mcqDone ? 'text-emerald-400' : 'text-slate-400'}">${ms.mcqDone ? '✓' : '○'} 20 MCQs</span>
+                        <span class="${tc===3 ? 'text-emerald-400' : 'text-slate-400'}">${tc}/3 Tasks</span>
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>
+    </div>`;
+}
+
+function openModule(id, tab = 'learn') {
+    if (!isUnlocked(id)) return;
+    const mod = CURRICULUM.find(m => m.id === id);
+    const ms = getModState(id);
+    document.getElementById('headerTitle').textContent = `Module ${mod.id}: ${mod.title}`;
+    const tabBtn = (k, lbl, ok) => `<button onclick="${ok ? `openModule(${id}, '${k}')` : `toast('Complete the previous step first!')`}"
+        class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${tab===k ? 'bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg' : ok ? 'bg-slate-800/60 hover:bg-slate-700 text-slate-200' : 'bg-slate-900/40 text-slate-500 cursor-not-allowed'}">
+        ${!ok ? '<i class="fa-solid fa-lock text-[10px]"></i>' : ''}<span>${lbl}</span></button>`;
+
+    let body = '';
+    if (tab === 'learn') {
+        body = `<div class="space-y-6">
+            ${mod.lessons.map(l => `
+                <article class="glass-card rounded-2xl p-6 sm:p-7 border-l-4 border-cyan-500 lesson-prose">
+                    <h3 class="font-extrabold text-lg sm:text-xl text-cyan-400 mb-3">${l.title}</h3>
+                    ${l.content}
+                </article>`).join('')}
+            <div class="flex justify-end">
+                <button onclick="markLessonsRead(${id})" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-bold text-sm shadow-lg hover:scale-105 transition-transform">
+                    ${ms.readDone ? 'Lessons Completed → Go to 20 MCQs' : `Mark All ${mod.lessons.length} Pages Read & Unlock 20 MCQs`}
+                </button>
+            </div>
+        </div>`;
+    } else if (tab === 'mcq') {
+        body = `<div class="space-y-4">
+            <div class="glass-card rounded-2xl p-4 flex justify-between items-center text-xs">
+                <span>Answer all <b>20 MCQs</b>. Score at least <b>12/20</b> to unlock the 3 Tasks!</span>
+                <span class="font-bold text-cyan-400">${ms.mcqDone ? `Passed (${ms.mcqScore}/20)` : 'Not Passed Yet'}</span>
+            </div>
+            ${mod.mcqs.map((q, i) => `<div class="glass-card rounded-2xl p-4 space-y-2.5">
+                <p class="font-bold text-sm">${i + 1}. ${q.q}</p>
+                <div class="grid sm:grid-cols-2 gap-2">
+                    ${q.o.map((opt, oi) => `<label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-700/60 hover:bg-indigo-500/10 cursor-pointer text-xs">
+                        <input type="radio" name="m${id}q${i}" value="${oi}" class="accent-cyan-500"><span>${opt}</span></label>`).join('')}
+                </div></div>`).join('')}
+            <button onclick="submitMCQs(${id})" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-extrabold text-sm shadow-xl">Submit All 20 MCQs</button>
+            <div id="mcqResultBox" class="text-center font-bold text-sm"></div>
+        </div>`;
+    } else {
+        body = `<div class="space-y-4">
+            <div class="glass-card rounded-2xl p-4 text-xs text-slate-300">Complete all <b>3 hands-on tasks</b> below to unlock <b>${id < 6 ? `Module ${id + 1}` : 'Final Completion'}</b>!</div>
+            ${mod.tasks.map(t => {
+                const done = !!ms.tasksDone[t.id];
+                return `<div class="glass-card rounded-2xl p-5 space-y-3 border ${done ? 'border-emerald-500/50' : 'border-slate-700/50'}">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-extrabold text-sm text-amber-400">${t.title}</h3>
+                        ${done ? '<span class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-check-circle"></i> Completed</span>' : ''}
+                    </div>
+                    <p class="text-xs leading-relaxed">${t.prompt}</p>
+                    <p class="text-[11px] text-slate-400 italic">Hint: ${t.hint}</p>
+                    <div class="flex gap-2">
+                        <input id="inp_${t.id}" type="text" placeholder="Type your answer..." ${done ? `disabled value="${t.answer}"` : ''} class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900/70 border border-slate-700 text-xs outline-none focus:border-cyan-400">
+                        <button onclick="checkTask(${id}, '${t.id}', '${t.answer}')" ${done ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 disabled:opacity-40 text-white text-xs font-bold">Check</button>
+                    </div></div>`;
+            }).join('')}
+            ${ms.completed ? `<div class="glass-card rounded-2xl p-6 text-center space-y-3 border border-emerald-500/50">
+                <h3 class="text-xl font-black text-emerald-400">🎉 Module ${id} Complete!</h3>
+                ${id < 6 ? `<button onclick="openModule(${id + 1}, 'learn')" class="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Proceed to Module ${id + 1} →</button>`
+                         : `<p class="text-sm text-amber-400 font-bold">Congratulations! You completed ALL 6 Modules!</p>`}
+            </div>` : ''}
+        </div>`;
+    }
+
+    document.getElementById('mainContent').innerHTML = `<div class="fade-in-up space-y-5">
+        <div class="flex flex-wrap gap-2">
+            ${tabBtn('learn', `1. Study Textbook (${mod.lessons.length} Pages)`, true)}
+            ${tabBtn('mcq', '2. 20 MCQs Quiz', ms.readDone)}
+            ${tabBtn('tasks', '3. 3 Hands-on Tasks', ms.mcqDone)}
+        </div>${body}</div>`;
+}
+
+function markLessonsRead(id) {
+    const ms = getModState(id);
+    if (!ms.readDone) { ms.readDone = true; state.xp += 50; save(); toast('Textbook completed! 20 MCQs unlocked (+50 XP)'); }
+    openModule(id, 'mcq');
+}
+function submitMCQs(id) {
+    const mod = CURRICULUM.find(m => m.id === id);
+    let score = 0;
+    mod.mcqs.forEach((q, i) => {
+        const sel = document.querySelector(`input[name="m${id}q${i}"]:checked`);
+        if (sel && Number(sel.value) === q.a) score++;
+    });
+    const ms = getModState(id);
+    ms.mcqScore = Math.max(ms.mcqScore, score);
+    const box = document.getElementById('mcqResultBox');
+    if (score >= 12) {
+        if (!ms.mcqDone) { ms.mcqDone = true; state.xp += score * 5; }
+        save();
+        box.className = 'text-center font-bold text-sm text-emerald-400';
+        box.innerHTML = `You scored ${score} / 20 — PASSED! 3 Tasks unlocked. <button onclick="openModule(${id}, 'tasks')" class="underline ml-2 text-cyan-400">Go to Tasks →</button>`;
+        toast(`Passed MCQs (${score}/20)! 3 Tasks unlocked.`);
+    } else {
+        save();
+        box.className = 'text-center font-bold text-sm text-rose-400';
+        box.textContent = `You scored ${score} / 20. You need at least 12/20 to unlock the 3 Tasks. Please try again!`;
+    }
+}
+function checkTask(modId, taskId, correctAns) {
+    const val = document.getElementById('inp_' + taskId).value.trim().toLowerCase();
+    if (val === correctAns.toLowerCase()) {
+        getModState(modId).tasksDone[taskId] = true;
+        state.xp += 40; save(); checkModuleCompletion(modId);
+        toast('Correct! +40 XP'); openModule(modId, 'tasks');
+    } else { toast('Incorrect answer. Check the hint and try again!'); }
+}
+
+applyTheme(); updateSidebar(); showDashboard();
+</script>
+</body>
+</html>
